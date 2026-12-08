@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לוח אירועים – בית ספר קשת</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14161c);--paper:light-dark(#f6f5f1,#1d2028);--ink:light-dark(#16181d,#eef0f4);--mute:light-dark(#5d626c,#a3a9b5);--line:light-dark(#e3e1db,#2e323c);
+--c-holiday:light-dark(#d8342c,#ff6b63);--c-ceremony:light-dark(#e2770f,#ffa043);--c-parents:light-dark(#b8860b,#f2c34b);--c-trip:light-dark(#1f9a4c,#4fd27f);--c-activity:light-dark(#1f6fd1,#5ea5ff);--c-other:light-dark(#7a3fc4,#b48af0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--c-activity);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.rain{display:flex;height:10px}.rain i{flex:1}
+.top{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 8px}
+.school{margin:0;color:var(--mute);font-size:15px;font-weight:500}
+.mrow{display:flex;align-items:center;gap:12px;margin-top:4px}
+.mrow h1{margin:0;font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:800;flex:1}
+.nav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-size:20px;display:grid;place-items:center}
+.nav:hover{border-color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;color:var(--mute);font-size:14px}
+.sample{background:var(--c-parents);color:#fff;border-radius:6px;padding:1px 8px;font-weight:500}
+.filters{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.legend{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 12px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;background:var(--k)}
+main{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,.55fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);gap:1px}
+.dow{background:var(--paper);padding:8px 10px;font-size:14px;font-weight:700;color:var(--mute)}
+.day{background:var(--bg);min-height:118px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.day.out{background:var(--paper);opacity:.5}
+.day.sat{background:var(--paper)}
+.day .n{font-weight:700;font-size:15px}
+.day.today .n{background:var(--ink);color:var(--bg);border-radius:50%;width:28px;height:28px;display:grid;place-items:center}
+.ev{border-inline-start:4px solid var(--k);background:color-mix(in srgb,var(--k) 12%,transparent);border-radius:6px;padding:3px 7px;font-size:13px;line-height:1.35;text-align:start;border-top:0;border-bottom:0;border-inline-end:0;cursor:pointer;width:100%}
+.ev b{font-weight:500;white-space:nowrap}
+.list{display:none}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);background:var(--paper);border-radius:14px}
+@media(max-width:760px){.grid{display:none}.list{display:block}}
+.item{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.dt{text-align:center;line-height:1.1}
+.dt .d{font-size:30px;font-weight:800}
+.dt .w{font-size:13px;color:var(--mute)}
+.item.today .d{color:var(--c-activity)}
+.card{border-inline-start:5px solid var(--k);padding-inline-start:12px;margin-bottom:8px}
+.card:last-child{margin-bottom:0}
+.card h3{margin:0;font-size:17px;line-height:1.3}
+.card p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.card .time{white-space:nowrap;font-weight:500;color:var(--ink)}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(460px,92vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:22px;border-top:8px solid var(--k)}
+.dlg h2{margin:0 0 6px;font-size:22px;line-height:1.25}
+.dlg p{margin:6px 0}
+.dlg .x{margin-top:14px;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:var(--paper);cursor:pointer}
+footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 30px;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<div class="rain" aria-hidden="true"><i style="background:var(--c-holiday)"></i><i style="background:var(--c-ceremony)"></i><i style="background:var(--c-parents)"></i><i style="background:var(--c-trip)"></i><i style="background:var(--c-activity)"></i><i style="background:var(--c-other)"></i></div>
+<header class="top">
+  <p class="school">בית ספר קשת · לוח אירועים להורים</p>
+  <div class="mrow">
+    <button class="nav" id="prev" aria-label="החודש הקודם">→</button>
+    <h1 id="mname">לוח אירועים</h1>
+    <button class="nav" id="next" aria-label="החודש הבא">←</button>
+  </div>
+  <div class="meta"><span id="updated"></span><span id="count"></span><span id="sampleTag" class="sample" hidden>אירועי דוגמה – יוחלפו באירועים האמיתיים</span></div>
+</header>
+<nav class="filters" id="filters" aria-label="סינון לפי שכבה"></nav>
+<div class="legend" id="legend"></div>
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="list" id="list"></div>
+</main>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<footer>הלוח מתעדכן על ידי הנהגת ההורים. ייתכנו שינויים – כדאי לבדוק כאן לפני כל אירוע.</footer>
+<script>
+{
+const TYPES={holiday:'חופשה',ceremony:'חג וטקס',parents:'הורים',trip:'טיול',activity:'פעילות',other:'אחר'};
+const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const DOW=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const now=new Date();const todayKey=key(now);
+let data={events:[]},cur=new Date(now.getFullYear(),now.getMonth(),1),grade='הכל';
+const $=id=>document.getElementById(id);
+const col=t=>`var(--c-${TYPES[t]?t:'other'})`;
+function fromHash(){const m=location.hash.match(/^#(\d{4})-(\d{2})$/);if(m)cur=new Date(+m[1],+m[2]-1,1)}
+function setHash(){const h='#'+cur.getFullYear()+'-'+String(cur.getMonth()+1).padStart(2,'0');if(location.hash!==h)history.replaceState(null,'',h)}
+const ORDER=['גן','א','ב','ג','ד','ה','ו'];
+const gname=g=>g==='גן'?'גן':g+"'";
+const lbl=e=>e.label||(e.grades&&e.grades.length?e.grades.map(gname).join(', '):'כל בית הספר');
+function visible(){return data.events.filter(e=>grade==='הכל'||!(e.grades&&e.grades.length)||e.grades.includes(grade))}
+function byDay(){const m={};for(const e of visible()){(m[e.date]??=[]).push(e)}for(const k in m)m[k].sort((a,b)=>(a.time||'').localeCompare(b.time||''));return m}
+function render(){
+  setHash();
+  const y=cur.getFullYear(),mo=cur.getMonth();
+  $('mname').textContent=MONTHS[mo]+' '+y;
+  const map=byDay();
+  const inMonth=Object.keys(map).filter(k=>{const d=pd(k);return d.getFullYear()===y&&d.getMonth()===mo}).sort();
+  const n=inMonth.reduce((s,k)=>s+map[k].length,0);
+  $('count').textContent=n?n+' אירועים החודש':'';
+  let h=DOW.map(d=>`<div class="dow">${d}</div>`).join('');
+  const first=new Date(y,mo,1),start=new Date(y,mo,1-first.getDay());
+  const last=new Date(y,mo+1,0),cells=Math.ceil((first.getDay()+last.getDate())/7)*7;
+  for(let i=0;i<cells;i++){
+    const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=key(d);
+    const cls=['day',d.getMonth()!==mo?'out':'',d.getDay()===6?'sat':'',k===todayKey?'today':''].join(' ');
+    const evs=d.getMonth()===mo?(map[k]||[]):[];
+    h+=`<div class="${cls}"><span class="n">${d.getDate()}</span>${evs.map(e=>`<button class="ev" style="--k:${col(e.type)}" data-id="${esc(data.events.indexOf(e))}">${e.time?`<b>${esc(e.time)}</b> `:''}${esc(e.title)}</button>`).join('')}</div>`;
+  }
+  $('grid').innerHTML=h;
+  $('list').innerHTML=inMonth.length?inMonth.map(k=>{const d=pd(k);return `<div class="item ${k===todayKey?'today':''}"><div class="dt"><div class="d">${d.getDate()}</div><div class="w">יום ${DOW[d.getDay()]}</div></div><div>${map[k].map(e=>`<div class="card" style="--k:${col(e.type)}"><h3>${esc(e.title)}</h3><p>${e.time?`<span class="time">${esc(e.time)}</span> · `:''}${esc(lbl(e))}${e.place?' · '+esc(e.place):''}</p>${e.note?`<p>${esc(e.note)}</p>`:''}</div>`).join('')}</div></div>`}).join(''):`<div class="empty">אין אירועים מתוכננים בחודש הזה${grade!=='הכל'?' לשכבה שנבחרה':''}.</div>`;
+}
+function filters(){
+  const gs=['הכל',...ORDER.filter(g=>data.events.some(e=>e.grades&&e.grades.includes(g)))];
+  $('filters').innerHTML=gs.map(g=>`<button class="chip" aria-pressed="${g===grade}" data-g="${esc(g)}">${g==='הכל'?'כל השכבות':g==='גן'?'גן':'כיתות '+esc(g)+"'"}</button>`).join('');
+  const used=[...new Set(data.events.map(e=>TYPES[e.type]?e.type:'other'))];
+  $('legend').innerHTML=used.map(t=>`<span style="--k:${col(t)}">${TYPES[t]}</span>`).join('');
+}
+function open(e){
+  $('dlgBody').style.setProperty('--k',col(e.type));
+  const d=pd(e.date);
+  $('dlgBody').innerHTML=`<h2>${esc(e.title)}</h2><p><b>יום ${DOW[d.getDay()]}, ${d.getDate()} ב${MONTHS[d.getMonth()]}</b>${e.time?' · '+esc(e.time):''}</p><p>${esc(lbl(e))}${e.place?' · '+esc(e.place):''}</p>${e.note?`<p>${esc(e.note)}</p>`:''}<button class="x" id="close">סגירה</button>`;
+  $('dlg').showModal();
+}
+$('prev').addEventListener('click',()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);render()});
+$('next').addEventListener('click',()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);render()});
+$('filters').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;grade=b.dataset.g;filters();render()});
+$('grid').addEventListener('click',ev=>{const b=ev.target.closest('.ev');if(b)open(data.events[+b.dataset.id])});
+$('dlg').addEventListener('click',ev=>{if(ev.target.id==='close'||ev.target===$('dlg'))$('dlg').close()});
+addEventListener('keydown',ev=>{if($('dlg').open)return;if(ev.key==='ArrowLeft')$('next').click();if(ev.key==='ArrowRight')$('prev').click()});
+addEventListener('hashchange',()=>{fromHash();render()});
+fromHash();render();
+fetch('events.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{
+  data={...j,events:Array.isArray(j.events)?j.events:[]};
+  if(j.updated){const u=pd(j.updated);$('updated').textContent='עודכן לאחרונה: '+u.getDate()+'.'+(u.getMonth()+1)+'.'+u.getFullYear()}
+  $('sampleTag').hidden=!j.sample;
+  filters();render();
+}).catch(()=>{$('list').innerHTML='<div class="empty">לא הצלחנו לטעון את האירועים. נסו לרענן את העמוד.</div>'});
+}
+</script>
+</body>
+</html>
